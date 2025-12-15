@@ -1,7 +1,7 @@
 // Database utility functions for PostgreSQL with RLS support
 // This module provides helper functions for working with the database schema
 
-import { Pool, PoolClient, QueryResult } from 'pg';
+import { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
 
 export interface DatabaseConfig {
   host: string;
@@ -48,7 +48,7 @@ export interface NotificationWithDetails {
   user_id: string;
   workspace_id?: string;
   type: 'task_assigned' | 'comment' | 'mention' | 'due_soon';
-  payload: Record<string, any>;
+  payload: Record<string, unknown>;
   is_read: boolean;
   created_at: Date;
   workspace_name?: string;
@@ -96,10 +96,10 @@ export class DatabaseManager {
   /**
    * Execute a query with RLS context for a specific user
    */
-  async queryAsUser<T = any>(
+  async queryAsUser<T extends QueryResultRow = QueryResultRow>(
     userId: string, 
     query: string, 
-    params?: any[]
+    params?: unknown[]
   ): Promise<QueryResult<T>> {
     const client = await this.getClientForUser(userId);
     try {
@@ -189,7 +189,7 @@ export class DatabaseManager {
       orderDirection = 'DESC'
     } = options;
 
-    const params: any[] = [workspaceId];
+    const params: unknown[] = [workspaceId];
     let whereClause = 'WHERE t.workspace_id = $1';
 
     if (listId) {
@@ -271,7 +271,7 @@ export class DatabaseManager {
   ): Promise<NotificationWithDetails[]> {
     const { workspaceId, type, isRead, limit = 20, offset = 0 } = options;
     
-    const params: any[] = [userId];
+    const params: unknown[] = [userId];
     let whereClause = 'WHERE n.user_id = $1';
 
     if (workspaceId) {
@@ -455,7 +455,7 @@ export class DatabaseManager {
     action: string,
     resourceType: string,
     resourceId?: string,
-    details?: Record<string, any>
+    details?: Record<string, unknown>
   ): Promise<void> {
     // Note: This should typically be called with service-level access
     // not RLS-protected access, so we use a different approach
@@ -497,7 +497,7 @@ export class QueryBuilder {
     search?: string;
   }) {
     const conditions: string[] = [];
-    const params: any[] = [];
+    const params: unknown[] = [];
     let paramCount = 0;
 
     if (filters.workspaceId) {
