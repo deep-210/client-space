@@ -1,5 +1,16 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Supabase (Lovable Cloud) setup
+
+1. Copy `.env.example` to `.env.local` and set:
+
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+2. Apply the Postgres schema + RLS policies from `supabase/migrations/20251215000000_init.sql`.
+
+The app expects Supabase Auth (email/password + Google OAuth) and uses RLS for workspace tenancy.
+
 ## Getting Started
 
 First, run the development server:
